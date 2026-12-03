@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { addSelectedPath, MAX_SELECTED_FILES, normalizeSelectedPaths } from './selection';
 
 type Repo = { name: string; full_name: string; private: boolean; default_branch: string; html_url: string; updated_at: string; description?: string };
 type TreeItem = { path: string; type: 'blob' | 'tree'; size?: number };
@@ -52,7 +53,7 @@ export function App() {
     try {
       const d = await api(`/api/github/file?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}&path=${encodeURIComponent(path)}&ref=${encodeURIComponent(branch)}`);
       setFilePath(d.path); setFileSha(d.sha); setFileContent(d.content); setCommitMsg(`fix: update ${d.path}`);
-      if (!selected.includes(d.path)) setSelected(s => [...s, d.path].slice(0, 12));
+      setSelected(s => addSelectedPath(s, d.path));
     } catch (e: any) { setError(e.message); } finally { setLoading(''); }
   }
 
@@ -112,7 +113,7 @@ export function App() {
         <textarea value={goal} onChange={e => setGoal(e.target.value)} />
         <div className="row" style={{marginTop:12}}>
           <div>
-            <label>Files (click to load; loaded files are selected for audit, max 12)</label>
+            <label>Files (click to load; loaded files are selected for audit, max {MAX_SELECTED_FILES})</label>
             <div style={{maxHeight:260,overflow:'auto',border:'1px solid #dbe3ee',borderRadius:8,padding:8}}>
               {blobs.map(f => (
                 <div key={f.path} className="flex" style={{justifyContent:'space-between',padding:'2px 0'}}>
@@ -123,7 +124,7 @@ export function App() {
             </div>
           </div>
           <div>
-            <label>Selected ({selected.length}/12)</label>
+            <label>Selected ({selected.length}/{MAX_SELECTED_FILES})</label>
             <pre>{selected.join('\n') || 'No files selected'}</pre>
             <button onClick={runAudit} disabled={!!loading || selected.length===0}>{loading==='audit'?'Auditing...':'Run Gemini Audit'}</button>
           </div>

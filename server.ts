@@ -59,7 +59,15 @@ app.post('/api/audit', async (req, res) => {
     if (!repo) return res.status(400).json({ error: 'repo is required' });
     const repoInfo = await getRepo(owner, repo);
     const branch = ref || repoInfo.default_branch;
-    const selected: string[] = Array.isArray(paths) ? paths.slice(0, 12) : [];
+    const rawSelected: string[] = Array.isArray(paths) ? paths.filter((p): p is string => typeof p === 'string') : [];
+    const seen = new Set<string>();
+    const selected: string[] = [];
+    for (const p of rawSelected) {
+      if (seen.has(p)) continue;
+      seen.add(p);
+      selected.push(p);
+      if (selected.length >= 12) break;
+    }
     const files = [] as Array<{ path: string; content: string }>;
     for (const p of selected) {
       if (typeof p !== 'string') continue;
