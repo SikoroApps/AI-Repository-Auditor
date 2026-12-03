@@ -70,8 +70,8 @@ npm run build  # Vite production build
 
 This repo includes `render.yaml` for a Node web service.
 
-- **Build command:** `npm install && npm run build`
-- **Start command:** `npm start`
+- **Build command:** `npm ci --include=dev && npm run build` (installs locked build tools such as Vite even when `NODE_ENV=production`)
+- **Start command:** `npm start` (`tsx` is a production dependency for the TypeScript server)
 - **Port:** app listens on `process.env.PORT` and binds `0.0.0.0`.
 - Set env vars in Render dashboard: `GEMINI_API_KEY`, `GEMINI_MODEL`, `GITHUB_TOKEN` (as secret), optional Supabase vars.
 
